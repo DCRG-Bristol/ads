@@ -30,7 +30,7 @@ classdef Mass < ads.fe.Element
                 opts.Ixz,opts.Iyz,opts.Izz];
         end
         function m = GetMass(obj)
-            m = size(obj)
+            m = zeros(size(obj));
             for i = 1:length(obj)
                 m(i) = obj(i).mass;
             end

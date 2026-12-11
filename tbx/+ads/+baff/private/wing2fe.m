@@ -124,7 +124,7 @@ for i = 1:length(obj.ControlSurfaces)
         error('For MSC Nastran the control surface must be a constant percentage of the chord')
     end
     fe.ControlSurfaces(i) = ads.fe.ControlSurface(obj.ControlSurfaces(i).Name);
-    HingeEta = (1-obj.ControlSurfaces.pChord(1));
+    HingeEta = (1-obj.ControlSurfaces(i).pChord(1));
 
     % Code to set the control surface as its own rigid body so that it can be deformed in transient abalysis
     if baffOpts.SeperateSplineForControlSurfaces
@@ -194,7 +194,7 @@ for i = 1:length(obj.ControlSurfaces)
     for j = 1:(st.N-1)
         if st.Eta(j) >= obj.ControlSurfaces(i).Etas(1) && st.Eta(j) < obj.ControlSurfaces(i).Etas(2)
             fe.AeroSurfaces(j).ControlSurface = fe.ControlSurfaces(i);
-            fe.AeroSurfaces(j).HingeEta = (1-obj.ControlSurfaces.pChord(1));
+            fe.AeroSurfaces(j).HingeEta = HingeEta;
             idx = idx + 1;
             fe.ControlSurfaces(i).AeroSurfaces(idx) = fe.AeroSurfaces(j);
         end

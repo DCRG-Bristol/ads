@@ -21,7 +21,7 @@ function [exe_path] = getExe(Override) %get.NastranExe
                 'has not been set. Update your user '  , ...
                 'preferences and re-run the analysis.'], ...
                 'Warning - Unable to run analysis', 'modal');
-            return
+            error('ADS:Nastran','No MSC.Nastran executable was selected.');
         end       
         % Enclose with "" incase of spaces
         exe_path = ['"',fullfile(path,name),'"'];

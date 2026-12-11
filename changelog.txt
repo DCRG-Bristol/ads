@@ -7,11 +7,24 @@ and this project adheres to [Explicit Versioning](https://github.com/exadra37-ve
 
 ## [Unreleased]
 ### Added
+- `requirements.txt` and a two line `version.txt` (version, package name) so ADS installs with `pim` together with BAFF, Matran and matlab-utilities.
+- Tests for the FE model classes, the Nastran helpers and the BAFF wing to Nastran deck conversion.
+- GitHub workflows to test every PR, bump the version (opening a PR) and tag and release, noting what the release was tested with.
 ### Changed
+- `ads.nast.getExe` now raises an error if no Nastran executable is selected.
+- `ads.nast.BaseSol.build` accepts a relative or an absolute `BinFolder` (an absolute folder used to be appended to the current folder).
+- `ads.nast.BaseSol.run` returns to the original folder if the analysis errors.
 - Velocity and density now defined at superclass level in nast.BaseSol. This allows nast.BaseSol.Build() to access these properties safely.
 ### Deprecated
 ### Removed
 ### Fixed
+- `ads.fe.Mass.GetMass` returned `[0 1]` for no masses and added a spurious 1 for a single mass, so `GetMass` of an `ads.fe.Component` was 1 kg too high for every component with no or one point mass (it also printed to the command window).
+- A baff wing with more than one control surface failed to convert to an FE model (the hinge position of each control surface is now taken from its own chord fraction).
+- CBAR export: failed because of the `G0` point and with current Matran releases (empty offsets), and each beam now uses its own `ExportLongFormat` for CBEAM / CBAR cards.
+- `ads.nast.plot.flutter` failed with the `filter` option (`farg.struct.filter` is now `dcrg.struct.filter`).
+- Comment written above the gust cards used the wrong index.
+- `ads.nast.buildCommand` wrote numeric command line arguments as characters.
+- `ads.fe.Shellstart` (an unused copy of `ads.fe.Beam` whose class name did not match its file) removed.
 - nast.BaseSol.Build() now updates feModel aero properties, ensuring the velocity and density on the AERO card match the GUST card in a 146 analysis. 
 - Typo corrected in nast.sol103.run()
 - Reinstated trailing '\' in nast.buildCommand()

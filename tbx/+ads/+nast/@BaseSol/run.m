@@ -15,18 +15,20 @@ while attempt<opts.NumAttempts+1
     % run NASTRAN
     current_folder = pwd;
     cd(fullfile(BinFolder,'Source'))
+    restoreFolder = onCleanup(@() cd(current_folder)); % go back even if the analysis errors
     % create command
     command = ads.nast.buildCommand([bdfname,'.bdf'],...
         cmdLineArgs=opts.cmdLineArgs,Silent=true);
     % save the command to a bat file for repeat execution
     writelines(command,[bdfname,'.bat']);
     % execute the command
-    Log.trace(['Nastran Started at: ',datestr(now, 'HH:MM:SS')],LogSubLevel.Mid);
+    Log.trace(['Nastran Started at: ',char(datetime('now','Format','HH:mm:ss'))],LogSubLevel.Mid);
     tic;
     system(command);
     t = toc;
     Log.trace(['Nastran completed in ',num2str(t),' seconds'],LogSubLevel.High);
     cd(current_folder);
+    clear restoreFolder
 
     %get Results
     f06_filename = fullfile(BinFolder,'bin',[bdfname,'.f06']);

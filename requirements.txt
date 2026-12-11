@@ -1,0 +1,3 @@
+DCRG-Bristol/baff>=0.5.0
+DCRG-Bristol/matran>=1.2.2
+DCRG-Bristol/matlab-utilities>=1.2.0

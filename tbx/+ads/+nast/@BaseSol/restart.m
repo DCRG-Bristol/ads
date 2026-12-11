@@ -8,7 +8,7 @@ arguments
     opts.cmdLineArgs struct = struct.empty;
 end
 %% create BDFs
-if ~isdir(BinFolder)
+if ~isfolder(BinFolder)
     error('ADS:Nastran','The provided BinFolder does not exist: %s',BinFolder)
 end
 
