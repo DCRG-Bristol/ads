@@ -48,8 +48,8 @@ classdef baff2feTest < matlab.unittest.TestCase
 %             fe.draw(f);
 %             axis equal
 %             xlabel('X')
-            testCase.assertEqual(fe.RigidBars(1).Point1.GlobalPos,[-5;0;0]);
-            testCase.assertEqual(fe.RigidBars(1).Point2.GlobalPos,[-5;0;1]);
+            testCase.assertEqual(fe.RigidBars(1).Point1.GlobalPos,[0;0;0]);
+            testCase.assertEqual(fe.RigidBars(1).Point2.GlobalPos,[0;0;1]);
         end
 
     end

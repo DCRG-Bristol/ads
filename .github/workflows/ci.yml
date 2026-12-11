@@ -23,9 +23,7 @@ permissions:
 env:
   PIM_REF: v3.0.0        # release of DCRG-Bristol/pim used to install the package and its requirements
   TEST_FOLDER: tests     # folder containing the tests
-  # tests whose name starts with this are skipped; empty to run all.
-  # baff2feTest/connectionTest fails against the current baff (expects the fuselage node at x = -5) and needs looking at.
-  SKIP_TESTS: baff2feTest/connectionTest
+  SKIP_TESTS:            # tests whose name starts with this are skipped; empty to run all
 
 jobs:
   test:
