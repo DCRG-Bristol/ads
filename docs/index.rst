@@ -23,6 +23,7 @@ see the examples folders for running Nastran simulations. Currently there si sup
 - **Sol144**: Static Aeroelastic analysis
 - **Sol145**: Dynamic Aeroelastic analysis
 - **Sol146**: Transient Aeroelastic Analysis (gusts or turbulence)
+- **Sol400**: Nonlinear static analysis 
 - **Divergence**: Divergence Analysis
 
   
