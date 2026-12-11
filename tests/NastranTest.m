@@ -44,6 +44,20 @@ classdef NastranTest < matlab.unittest.TestCase
             cmd = ads.nast.buildCommand('model.bdf',Silent=true);
             testCase.verifyTrue(endsWith(cmd,'1>NUL 2>NUL'));
         end
+        function licenseTimeoutTest(testCase)
+            group = 'ADS_Nastran'; name = 'license_timeout';
+            if ispref(group,name)
+                old = getpref(group,name);
+                testCase.addTeardown(@() setpref(group,name,old));
+            else
+                testCase.addTeardown(@() ads.nast.licenseTimeout([]));
+            end
+            ads.nast.licenseTimeout([]);
+            testCase.verifyEqual(ads.nast.licenseTimeout(),0.5); % default
+            testCase.verifyEqual(ads.nast.licenseTimeout(2),2);  % set
+            testCase.verifyEqual(ads.nast.licenseTimeout(),2);   % persists
+            testCase.verifyEqual(ads.nast.licenseTimeout([]),0.5); % cleared
+        end
         function createTmpBinTest(testCase)
             testCase.applyFixture(matlab.unittest.fixtures.CurrentFolderFixture( ...
                 testCase.applyFixture(matlab.unittest.fixtures.TemporaryFolderFixture).Folder));

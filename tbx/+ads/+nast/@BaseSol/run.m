@@ -6,6 +6,13 @@ function run(obj,BinFolder,opts)
         opts.NumAttempts = 1;
         opts.cmdLineArgs struct = struct.empty;
         opts.BDFName = obj.Name;
+        opts.LicenseTimeout (1,1) double = ads.nast.licenseTimeout(); % FlexLM timeout [s], NaN = don't override
+    end
+    % A long FLEXLM_TIMEOUT (often set machine-wide) can add 10s of seconds to each run
+    if ~isnan(opts.LicenseTimeout)
+        oldTimeout = getenv('FLEXLM_TIMEOUT');
+        setenv('FLEXLM_TIMEOUT',num2str(round(opts.LicenseTimeout*1e6))); % FlexLM expects microseconds
+        restoreTimeout = onCleanup(@() setenv('FLEXLM_TIMEOUT',oldTimeout));
     end
     %% Run Analysis
 attempt = 1;
