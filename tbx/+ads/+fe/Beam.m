@@ -121,9 +121,9 @@ classdef Beam < ads.fe.Element
                     Pa = obj(i).Stations(1).Point;
                     Pb = obj(i).Stations(end).Point;
                     if ~isempty(obj(i).G0)
-                        tmpCard = mni.printing.cards.CBAR(obj(i).ID,obj(i).PID,Pa.ID,Pb.ID,"G0",obj(i).G0.ID,"Wa",nan(3,1),"Wb",nan(3,1));
+                        tmpCard = mni.printing.cards.CBAR(obj(i).ID,obj(i).PID,Pa.ID,Pb.ID,"G0",obj(i).G0.ID);
                     else
-                        tmpCard = mni.printing.cards.CBAR(obj(i).ID,obj(i).PID,Pa.ID,Pb.ID,"X",obj(i).yDir,"Wa",nan(3,1),"Wb",nan(3,1)); % no offsets (blank)
+                        tmpCard = mni.printing.cards.CBAR(obj(i).ID,obj(i).PID,Pa.ID,Pb.ID,"X",obj(i).yDir);
                     end
                     tmpCard.writeToFile(fid);
                 end

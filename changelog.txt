@@ -11,6 +11,7 @@ and this project adheres to [Explicit Versioning](https://github.com/exadra37-ve
 - Tests for the FE model classes, the Nastran helpers and the BAFF wing to Nastran deck conversion.
 - GitHub workflows to test every PR, bump the version (opening a PR) and tag and release, noting what the release was tested with.
 ### Changed
+- Requires Matran 1.2.4 or later, which can write a CBAR without offsets (the blank offsets that ADS passed as a workaround are gone).
 - `ads.nast.getExe` now raises an error if no Nastran executable is selected.
 - `ads.nast.BaseSol.build` accepts a relative or an absolute `BinFolder` (an absolute folder used to be appended to the current folder).
 - `ads.nast.BaseSol.run` returns to the original folder if the analysis errors.
