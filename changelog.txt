@@ -11,6 +11,7 @@ and this project adheres to [Explicit Versioning](https://github.com/exadra37-ve
 - Tests for the FE model classes, the Nastran helpers and the BAFF wing to Nastran deck conversion.
 - GitHub workflows to test every PR, bump the version (opening a PR) and tag and release, noting what the release was tested with.
 ### Changed
+- `ads.nast.BaseSol.run` sets `FLEXLM_TIMEOUT` (default 0.5 s, instead of whatever is set on the machine) while Nastran runs, as a long timeout made every run wait on each license-server call (~32 s instead of ~4 s). Change it with `ads.nast.licenseTimeout(seconds)` or the `LicenseTimeout` option of `run`.
 - Requires Matran 1.2.4 or later, which can write a CBAR without offsets (the blank offsets that ADS passed as a workaround are gone).
 - `ads.nast.getExe` now raises an error if no Nastran executable is selected.
 - `ads.nast.BaseSol.build` accepts a relative or an absolute `BinFolder` (an absolute folder used to be appended to the current folder).
@@ -37,6 +38,7 @@ and this project adheres to [Explicit Versioning](https://github.com/exadra37-ve
 - [0.3.0.1] nast.gust.Turb now allows the user to specify their own velocity PSDF in a random turbulence analysis.
 - [0.3.0.1] 103.run, 144.run and 146.run now allow the user to specify extra command line arguments to the Nastran .exe 
 ### Changed
+- `ads.nast.BaseSol.run` sets `FLEXLM_TIMEOUT` (default 0.5 s, instead of whatever is set on the machine) while Nastran runs, as a long timeout made every run wait on each license-server call (~32 s instead of ~4 s). Change it with `ads.nast.licenseTimeout(seconds)` or the `LicenseTimeout` option of `run`.
 ### Deprecated
 ### Removed
 ### Fixed
@@ -45,6 +47,7 @@ and this project adheres to [Explicit Versioning](https://github.com/exadra37-ve
 ## [0.2.x.x]
 ### Added
 ### Changed
+- `ads.nast.BaseSol.run` sets `FLEXLM_TIMEOUT` (default 0.5 s, instead of whatever is set on the machine) while Nastran runs, as a long timeout made every run wait on each license-server call (~32 s instead of ~4 s). Change it with `ads.nast.licenseTimeout(seconds)` or the `LicenseTimeout` option of `run`.
 - [0.2.0.0] increased speed of atmos call and added atmosT for fast temperature estimate
 ### Deprecated
 ### Removed
@@ -75,6 +78,7 @@ and this project adheres to [Explicit Versioning](https://github.com/exadra37-ve
 - [0.1.0.16] added concept of inertia for added aero mass
         - added ability to minimise whats written to f06 in sol101 and 103 cals
 ### Changed
+- `ads.nast.BaseSol.run` sets `FLEXLM_TIMEOUT` (default 0.5 s, instead of whatever is set on the machine) while Nastran runs, as a long timeout made every run wait on each license-server call (~32 s instead of ~4 s). Change it with `ads.nast.licenseTimeout(seconds)` or the `LicenseTimeout` option of `run`.
 - [0.1.0.5] Sol101 now uses a constraint object to define CoM not a point object.
 ### Deprecated
 ### Removed
