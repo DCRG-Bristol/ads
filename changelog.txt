@@ -10,6 +10,20 @@ and this project adheres to [Explicit Versioning](https://github.com/exadra37-ve
 - `requirements.txt` and a two line `version.txt` (version, package name) so ADS installs with `pim` together with BAFF, Matran and matlab-utilities.
 - Tests for the FE model classes, the Nastran helpers and the BAFF wing to Nastran deck conversion.
 - GitHub workflows to test every PR, bump the version (opening a PR) and tag and release, noting what the release was tested with.
+- nast.Sol400: nonlinear static solution. Writes a SOL 400 deck with a
+        single SUBCASE/STEP, ANALYSIS=NLSTATIC, an NLPARM card and PARAM,LGDISP. Loads are
+        taken from the fe model the same as in nast.Sol101.
+- nast.Sol144.ExtractLoads(): recovers the applied load vector (OLOAD) at the structural
+        grids, i.e. the splined aerodynamic point loads. Requires
+        sol.Outputs(end+1) = ads.nast.OutRequest('OLOAD').
+- baff.jigStations() / baff.deform(): capture a baff model's undeformed station geometry and
+        write the nodal deformations back on to it. Re-run baff2fe to regenerate the
+        geometry, aero panels, splines and W2GJ downwash for the deformed shape.
+- nast.StaticAero400: geometrically nonlinear static aeroelastic iterative solve, coupling Sol144 (aero
+        loads on the current shape) to Sol400 (nonlinear structural model) with shape
+        update, relaxation and convergence history. The Sol144 model is made rigid by default
+        to not double count the deformation.
+- Examples: SimpleWing_sol400_example.m, SimpleWing_sol144_sol400_coupled_example.m
 ### Changed
 - `ads.nast.BaseSol.run` sets `FLEXLM_TIMEOUT` (default 0.5 s, instead of whatever is set on the machine) while Nastran runs, as a long timeout made every run wait on each license-server call (~32 s instead of ~4 s). Change it with `ads.nast.licenseTimeout(seconds)` or the `LicenseTimeout` option of `run`.
 - Requires Matran 1.2.4 or later, which can write a CBAR without offsets (the blank offsets that ADS passed as a workaround are gone).
