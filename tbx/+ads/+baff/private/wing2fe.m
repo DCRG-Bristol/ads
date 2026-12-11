@@ -124,7 +124,7 @@ for i = 1:length(obj.ControlSurfaces)
         error('For MSC Nastran the control surface must be a constant percentage of the chord')
     end
     fe.ControlSurfaces(i) = ads.fe.ControlSurface(obj.ControlSurfaces(i).Name);
-    HingeEta = (1-obj.ControlSurfaces.pChord(1));
+    HingeEta = (1-obj.ControlSurfaces(i).pChord(1));
 
     % Code to set the control surface as its own rigid body so that it can be deformed in transient abalysis
     if baffOpts.SeperateSplineForControlSurfaces
@@ -178,7 +178,7 @@ for i = 1:length(obj.ControlSurfaces)
         % find TE nodes on the Aileron
         idx = find(Etas>=obj.ControlSurfaces(i).Etas(1) & Etas<=obj.ControlSurfaces(i).Etas(2));
         Ail_points = fe.Points([numel(Etas)+idx*2]);
-        cs_idx = [cs_idx,Ail_points];
+        cs_idx = [cs_idx;Ail_points];
         fe.ControlSurfaces(i).StructuralPoints = [Ail_points;fe.Points((end-add_p+1):end)]; % TE points plus the two new points
         % remove rigid bars already connecting TE
         idx_bars = ~ismember([fe.RigidBars.Point2],Ail_points);
@@ -194,7 +194,7 @@ for i = 1:length(obj.ControlSurfaces)
     for j = 1:(st.N-1)
         if st.Eta(j) >= obj.ControlSurfaces(i).Etas(1) && st.Eta(j) < obj.ControlSurfaces(i).Etas(2)
             fe.AeroSurfaces(j).ControlSurface = fe.ControlSurfaces(i);
-            fe.AeroSurfaces(j).HingeEta = (1-obj.ControlSurfaces.pChord(1));
+            fe.AeroSurfaces(j).HingeEta = HingeEta;
             idx = idx + 1;
             fe.ControlSurfaces(i).AeroSurfaces(idx) = fe.AeroSurfaces(j);
         end
@@ -209,7 +209,7 @@ end
 if ~isempty(cs_idx)
     % s_idx = ~ismember(1:numel(fe.Points),cs_idx);
     for i = 1:length(fe.AeroSurfaces)
-        s_idx = ~ismember(fe.AeroSurfaces(i).StructuralPoints,Ail_points);
+        s_idx = ~ismember(fe.AeroSurfaces(i).StructuralPoints,cs_idx); % TE points of every control surface
         fe.AeroSurfaces(i).StructuralPoints = fe.AeroSurfaces(i).StructuralPoints(s_idx);
     end
 end

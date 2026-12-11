@@ -107,7 +107,7 @@ classdef Beam < ads.fe.Element
                     end
                     %print PBEAM cards
                     tmpCard = mni.printing.cards.PBEAM(obj(i).PID,obj(i).Stations(1).Mat.ID,matSecs,K=[1,1]*obj(i).K);
-                    tmpCard.LongFormat = obj.ExportLongFormat;
+                    tmpCard.LongFormat = obj(i).ExportLongFormat;
                     tmpCard.writeToFile(fid);
                 end
             end
@@ -121,9 +121,9 @@ classdef Beam < ads.fe.Element
                     Pa = obj(i).Stations(1).Point;
                     Pb = obj(i).Stations(end).Point;
                     if ~isempty(obj(i).G0)
-                        tmpCard = mni.printing.cards.CBAR(obj(i).ID,obj(i).PID,Pa.ID,Pb.ID,"G0",obj(i).GID);
+                        tmpCard = mni.printing.cards.CBAR(obj(i).ID,obj(i).PID,Pa.ID,Pb.ID,"G0",obj(i).G0.ID,"Wa",nan(3,1),"Wb",nan(3,1));
                     else
-                        tmpCard = mni.printing.cards.CBAR(obj(i).ID,obj(i).PID,Pa.ID,Pb.ID,"X",obj(i).yDir);
+                        tmpCard = mni.printing.cards.CBAR(obj(i).ID,obj(i).PID,Pa.ID,Pb.ID,"X",obj(i).yDir,"Wa",nan(3,1),"Wb",nan(3,1)); % no offsets (blank)
                     end
                     tmpCard.writeToFile(fid);
                 end
@@ -137,7 +137,7 @@ classdef Beam < ads.fe.Element
                     matSec = obj(i).Stations(1).ToMatranSection(Xa,Xb);
                     %print PBEAM cards
                     tmpCard = mni.printing.cards.PBAR(obj(i).PID,obj(i).Stations(1).Mat.ID,matSec);
-                    tmpCard.LongFormat = obj.ExportLongFormat;
+                    tmpCard.LongFormat = obj(i).ExportLongFormat;
                     tmpCard.writeToFile(fid);
                 end
             end

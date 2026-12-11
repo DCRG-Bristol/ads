@@ -75,7 +75,7 @@ methods
             opts.FreqRange = [0 50];
         end
         % still to Complete - write gust as two TLOAD2 cards.... (see Ali's examples)
-        mni.printing.bdf.writeComment(fid,sprintf('Gust Subcase %.0f Properties',i))
+        mni.printing.bdf.writeComment(fid,sprintf('Gust Subcase %.0f Properties',idx))
         mni.printing.bdf.writeColumnDelimiter(fid,'8');
         % Gust Signal
         obj.set_params(V,'alt',opts.alt);

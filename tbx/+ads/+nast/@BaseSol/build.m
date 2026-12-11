@@ -10,12 +10,15 @@ obj.ExtractIDs(feModel);
 
 % create Folder Structure
 BinFolder = ads.nast.create_tmp_bin(BinFolder);
+% work with the full path so BinFolder can be relative or absolute
+[~,folderInfo] = fileattrib(BinFolder);
+fullBinFolder = folderInfo.Name;
 
 % export model to BDF
-modelFile = string(fullfile(pwd,BinFolder,'Source','Model','model.bdf'));
+modelFile = string(fullfile(fullBinFolder,'Source','Model','model.bdf'));
 feModel.Export(modelFile);
 
 % create main BDF file
-bdfFile = fullfile(pwd,BinFolder,'Source',[obj.Name,'.bdf']);
+bdfFile = fullfile(fullBinFolder,'Source',[obj.Name,'.bdf']);
 obj.write_main_bdf(bdfFile,[modelFile],feModel);
 end

@@ -43,6 +43,10 @@ else
     st = obj.Stations.interpolate(Etas);
     for i = 1:st.N-1
         fe.Beams(i) = ads.fe.Beam.FromBaffStations(st.GetIndex(i:i+1),fe.Points(i:i+1),fe.Materials(end));
+        % the orientation vector must not be parallel to the body axis (local x): use local y
+        A_in = fe.Points(i).InputCoordSys.getAglobal;
+        A_out = fe.Points(i).OutputCoordSys.getAglobal;
+        fe.Beams(i).yDir = A_out'*A_in*[0;1;0];
     end
 end
 

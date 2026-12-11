@@ -1,0 +1,121 @@
+name: CI
+
+# Runs the MATLAB tests and installs the repository with pim, so the packages listed in requirements.txt
+# are installed exactly as for a user. Nothing here is specific to one project: to reuse it, copy this
+# file and change the values in 'env' below (and the 'version' job if the default branch is not master).
+
+on:
+  pull_request:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+  # also called by tag-and-release.yml, which puts what the tests ran on in the release notes
+  workflow_call:
+    outputs:
+      tested_on:
+        description: What the tests ran on (MATLAB version, OS, installed dependencies and their versions)
+        value: ${{ jobs.test.outputs.tested_on }}
+
+permissions:
+  contents: read
+
+env:
+  PIM_REF: v3.0.0        # release of DCRG-Bristol/pim used to install the package and its requirements
+  TEST_FOLDER: tests     # folder containing the tests
+  SKIP_TESTS:            # tests whose name starts with this are skipped; empty to run all
+
+jobs:
+  test:
+    name: Tests (latest MATLAB)
+    runs-on: ubuntu-latest
+    outputs:
+      tested_on: ${{ steps.info.outputs.tested_on }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Checkout pim
+        uses: actions/checkout@v4
+        with:
+          repository: DCRG-Bristol/pim
+          ref: ${{ env.PIM_REF }}
+          path: pim
+
+      - name: Set up MATLAB
+        uses: matlab-actions/setup-matlab@v2
+        with:
+          release: latest
+
+      - name: Install with pim and run tests
+        uses: matlab-actions/run-command@v2
+        with:
+          command: |
+            writelines(string(version),'matlab-version.txt');
+            addpath(genpath('pim/tbx'));
+            % use this repository in place and install everything in its requirements.txt
+            pim install -u .
+            % note which dependencies (and versions) were installed, for the release notes
+            d = pimutil.defaultInstallDir();
+            deps = strings(1,0);
+            if isfolder(d)
+                p = dir(d);
+                p = p([p.isdir] & ~startsWith({p.name},'.'));
+                for k = 1:numel(p)
+                    v = "unknown";
+                    f = fullfile(d,p(k).name,'version.txt');
+                    if isfile(f)
+                        t = readlines(f);
+                        v = strtrim(t(1));
+                    end
+                    deps(end+1) = p(k).name + " " + v; %#ok<SAGROW>
+                end
+            end
+            if isempty(deps)
+                deps = "none";
+            end
+            writelines(strjoin(deps,", "),'dependencies.txt');
+            % run the tests
+            suite = testsuite(getenv('TEST_FOLDER'));
+            skip = getenv('SKIP_TESTS');
+            if ~isempty(skip)
+                suite = suite(~startsWith({suite.Name},skip));
+            end
+            results = run(testrunner('textoutput'),suite);
+            assertSuccess(results);
+
+      - name: Record what the tests ran on
+        id: info
+        run: |
+          echo "tested_on=MATLAB $(cat matlab-version.txt) on ${{ runner.os }} (dependencies: $(cat dependencies.txt))" >> "$GITHUB_OUTPUT"
+
+  version:
+    name: Version bumped
+    # a PR into master is released when it changes version.txt, so check it was bumped.
+    # Also runs when started by hand on a branch (as the Increment Version workflow does).
+    if: >-
+      (github.event_name == 'pull_request' && github.base_ref == 'master') ||
+      (github.event_name == 'workflow_dispatch' && github.ref_name != 'master')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Compare version.txt with master
+        run: |
+          BASE=$(git show origin/master:version.txt | head -n 1 | tr -d '\r\n ')
+          HEAD=$(head -n 1 version.txt | tr -d '\r\n ')
+          echo "master: $BASE   this branch: $HEAD"
+          for v in "$BASE" "$HEAD"; do
+            if [[ ! $v =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo "::error file=version.txt::Line 1 of version.txt must be X.Y.Z (found '$v')"
+              exit 1
+            fi
+          done
+          NEWEST=$(printf '%s\n%s\n' "$BASE" "$HEAD" | sort -V | tail -n 1)
+          if [ "$BASE" = "$HEAD" ] || [ "$NEWEST" != "$HEAD" ]; then
+            echo "::error file=version.txt::version.txt ($HEAD) must be higher than master ($BASE). Run the 'Increment Version' workflow on this branch."
+            exit 1
+          fi

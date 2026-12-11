@@ -17,7 +17,7 @@ end
 
 command = [ads.nast.getExe,' ',runFile];
 for f = fieldnames(args)'
-    command = [command, ' ',f{1},'=',args.(f{1})];
+    command = [command, ' ',f{1},'=',char(string(args.(f{1})))];
 end
 
 if opts.Silent

@@ -6,20 +6,26 @@ Works well with BAFF to create generic geometries and run analysis
 
 ## Getting Started
 
-- Either clone or download the repository
-- add the folder tbx to the path or instal with the Package Installer for Matlab (pim)
-    - pim install ads -u <INSTALL_DIR> --local -e --force
+- Install with [pim](https://github.com/DCRG-Bristol/pim), which also installs the packages ADS depends on (see `requirements.txt`):
+    - `pim install -u https://github.com/DCRG-Bristol/ads.git`
+    - or, to work on a local clone: `pim install -u <path/to/ads> --local -e`
+- Or clone / download the repository, add the folder `tbx` to the path, and install the packages in `requirements.txt` yourself.
 - have a look at the examples in the 'Examples' folder to get a flavour of what you can currently do.
 
 ### Prerequisites
 
-This product was developed in MATLAB 9.12 (2022a)
+Requires MATLAB R2022a (9.12) or later. The toolbox was developed on R2022a, but the test suite is only run (in CI) on the latest MATLAB release, so older releases are not tested. Each GitHub release says which MATLAB version it was tested with.
+
+Requires these packages (all listed in `requirements.txt`):
+- [BAFF](https://github.com/DCRG-Bristol/baff), to describe the geometry that is converted to an FE model
+- [Matran](https://github.com/DCRG-Bristol/matran) (the `mni` package), to read and write Nastran files
+- [matlab-utilities](https://github.com/DCRG-Bristol/matlab-utilities) (the `dcrg` package, `SI`, `Log`, ...)
+
+Running an analysis needs a licence for MSC Nastran (Windows). The first run asks for the location of `nastran.exe`.
 
 ## Running the tests
 
-### Tests
-
-Explain what these tests test and why (TODO)
+`runtests('tests')` from the repository folder. The tests build FE models and write the Nastran input files, but do not run Nastran.
 
 
 ## Contributing

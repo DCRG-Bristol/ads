@@ -33,7 +33,7 @@ end
 %   - Colors: nx3 matrix of colors to plot
 %
 if ~isempty(opts.filter)
-    data = farg.struct.filter(data,opts.filter);
+    data = dcrg.struct.filter(data,opts.filter);
 end
 
 if isempty(opts.NModes)
