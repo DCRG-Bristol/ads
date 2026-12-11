@@ -35,12 +35,10 @@ for i = 1:length(obj.Children)
             % update location to account for eta
             eta_vec = obj.GetPos(obj.Children(i).Eta);
             fe_comp.CoordSys(j).Origin = fe_comp.CoordSys(j).Origin + eta_vec;
-            % for beam objects update the yDirection
-            for b_i = 1:length(fe_comp.Beams)
-                fe_comp.Beams(b_i).yDir = fe.CoordSys(1).A*fe_comp.Beams(b_i).yDir;
-            end
-
         end
+        % the beam orientation vectors of the child, and of everything below it, are in the child's
+        % frame so rotate them into the parent's (once, not once per coordinate system)
+        rotateBeams(fe_comp,fe.CoordSys(1).A);
     end
     AnchorPoints = fe_comp.Points([fe_comp.Points.isAnchorPoint]);
 
@@ -89,5 +87,15 @@ for i = 1:length(obj.Children)
     fe.Components(end+1) = fe_comp;
 end
 fe.UpdateTag(obj.Name);
+end
+
+function rotateBeams(comp,A)
+% rotate the yDir of every beam in comp and in its sub components
+for b = 1:length(comp.Beams)
+    comp.Beams(b).yDir = A*comp.Beams(b).yDir;
+end
+for c = 1:length(comp.Components)
+    rotateBeams(comp.Components(c),A);
+end
 end
 

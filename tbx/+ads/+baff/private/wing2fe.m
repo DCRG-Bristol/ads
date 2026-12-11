@@ -178,7 +178,7 @@ for i = 1:length(obj.ControlSurfaces)
         % find TE nodes on the Aileron
         idx = find(Etas>=obj.ControlSurfaces(i).Etas(1) & Etas<=obj.ControlSurfaces(i).Etas(2));
         Ail_points = fe.Points([numel(Etas)+idx*2]);
-        cs_idx = [cs_idx,Ail_points];
+        cs_idx = [cs_idx;Ail_points];
         fe.ControlSurfaces(i).StructuralPoints = [Ail_points;fe.Points((end-add_p+1):end)]; % TE points plus the two new points
         % remove rigid bars already connecting TE
         idx_bars = ~ismember([fe.RigidBars.Point2],Ail_points);
@@ -209,7 +209,7 @@ end
 if ~isempty(cs_idx)
     % s_idx = ~ismember(1:numel(fe.Points),cs_idx);
     for i = 1:length(fe.AeroSurfaces)
-        s_idx = ~ismember(fe.AeroSurfaces(i).StructuralPoints,Ail_points);
+        s_idx = ~ismember(fe.AeroSurfaces(i).StructuralPoints,cs_idx); % TE points of every control surface
         fe.AeroSurfaces(i).StructuralPoints = fe.AeroSurfaces(i).StructuralPoints(s_idx);
     end
 end

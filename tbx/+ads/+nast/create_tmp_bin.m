@@ -2,7 +2,11 @@ function BinFolder = create_tmp_bin(BinFolder)
 arguments
     BinFolder string = '';
 end
-% create a random string of 5 characters
+% Make the folder structure for an analysis: <BinFolder>/bin, <BinFolder>/Source and <BinFolder>/Source/Model.
+%   - with no name a new, unused 'bin_xxx' folder is made.
+%   - with a name that folder is (re)created, replacing any existing folder of that name, so scripts
+%     can use a fixed name and each run starts clean. Choose a different name to keep earlier results.
+% create a random string of 3 characters
 if strcmp(BinFolder,'') 
     % make sure only valid charcters in random string
     vals = [48:57,65:90,97:122];

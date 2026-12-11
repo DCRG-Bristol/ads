@@ -44,6 +44,27 @@ classdef WingToNastranTest < matlab.unittest.TestCase
             testCase.verifyEqual(panels(4).HingeEta,0.7,'AbsTol',1e-12);
             testCase.verifyEmpty(panels(5).ControlSurface);
         end
+        function separateControlSurfaceSplinesTest(testCase)
+            % with a spline of its own for each control surface, the trailing edge points of every
+            % control surface (not just the last) are taken off the main wing panels
+            wing = baff.Wing.UniformWing(10,0.05,0.1,baff.Material.Aluminium,1,0.4,"NStations",11);
+            wing.ControlSurfaces = [baff.ControlSurface('a',[0.2 0.4],[0.2 0.2]), ...
+                baff.ControlSurface('b',[0.5 0.8],[0.3 0.3])];
+            opts = ads.baff.BaffOpts();
+            opts.SplitBeamsAtChildren = false;
+            opts.SeperateSplineForControlSurfaces = true;
+            fe = ads.baff.element2fe(wing,opts);
+            testCase.verifyEqual(numel(fe.Hinges),2);
+            % trailing edge points of the stations in the surface + the two extra points at its ends
+            testCase.verifyEqual(numel(fe.ControlSurfaces(1).StructuralPoints),3+2);
+            testCase.verifyEqual(numel(fe.ControlSurfaces(2).StructuralPoints),4+2);
+            for k = 1:2
+                tePoints = fe.ControlSurfaces(k).StructuralPoints(1:(2+k));
+                for panel = fe.AeroSurfaces'
+                    testCase.verifyFalse(any(ismember(tePoints,panel.StructuralPoints)));
+                end
+            end
+        end
         function sol144DeckTest(testCase)
             folder = testCase.buildSol144(fullfile(testCase.tempFolder(),'run1'));
             main = string(fileread(fullfile(folder,'Source','sol144.bdf')));
